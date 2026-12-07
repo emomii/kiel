@@ -156,6 +156,8 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;text-align:center}
 <section class="band"><div class="wrap">
   <h2>Bag kulisserne</h2>
   <p class="sub">Deltagere og challenges. Ændringer slår igennem for alle med det samme.</p>
+  <p class="hint" id="adminnote">Alle i banden kan tilføje challenges. Kun arrangøren kan ændre deltagere, avatarer og point.</p>
+  <form class="inl" id="adminform" hidden style="margin-bottom:12px"><input id="adminin" placeholder="Admin-kode" autocomplete="off" required><button class="btn">Lås admin op</button></form>
   <details id="dp"><summary>Deltagere</summary><div class="pad">
     <ul class="mini" id="plist"></ul>
     <div id="editor" hidden></div>
@@ -164,7 +166,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;text-align:center}
   <details id="dc"><summary>Challenges og point</summary><div class="pad">
     <ul class="mini" id="cedit"></ul>
     <form class="inl" id="cadd"><input id="ctitle" maxlength="80" placeholder="Challenge" required><input id="cpts" type="number" inputmode="numeric" placeholder="Point" required><button class="btn">Tilføj</button></form>
-    <p class="hint">Har du en hel liste? Indsæt én challenge pr. linje som <b>Challenge ; point</b>.</p>
+    <p class="hint" id="bulkhint">Har du en hel liste? Indsæt én challenge pr. linje som <b>Challenge ; point</b>.</p>
     <textarea id="bulk" placeholder="Drik en gløgg på under 10 sek ; 10&#10;Sig “Frohe Weihnachten” til en fremmed ; 5"></textarea>
     <div class="inl" style="margin-top:8px"><button class="btn" id="bulkgo" type="button">Importér liste</button></div>
   </div></details>
@@ -205,7 +207,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;text-align:center}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={players:[],chals:[],entries:[],pid:null,cid:null,canWrite:true,show:15,focus:null,db:null};
+const S={isAdmin:false,uid:null,players:[],chals:[],entries:[],pid:null,cid:null,canWrite:true,show:15,focus:null,db:null};
 
 /* string lights */
 (()=>{const cols=['#e23b3b','#2f9e5b','#f4c04e','#f6f3ea'];let d='M0 8 ',b='';
@@ -342,14 +344,14 @@ function renderFeed(){
   if(S.focus)list=list.filter(e=>e.pid===S.focus);
   const shown=list.slice(0,S.show);
   $('feed').innerHTML=(S.focus?`<li class="empty" style="padding:12px">Viser kun ${esc(pname(S.focus))}s episoder. <button class="x" type="button" data-clear="1">Vis alle</button></li>`:'')+
-   (shown.length?shown.map(e=>`<li class="ep">${pav(e.pid,40)}<div class="tc">${esc(pname(e.pid))} klarer “${esc(e.title)}”</div><div class="p">+${esc(e.pts)}</div><div class="t" style="grid-column:2">${when(e.at)}</div>${S.canWrite&&S.db?`<button class="x" type="button" data-del="${esc(e.id)}">Fortryd</button>`:'<span></span>'}${e.note?`<div class="n">“${esc(e.note)}”</div>`:''}</li>`).join(''):`<li class="empty"><span class="tc">Intet at se her. Endnu.</span>Den første episode venter på at blive skrevet.</li>`);
+   (shown.length?shown.map(e=>`<li class="ep">${pav(e.pid,40)}<div class="tc">${esc(pname(e.pid))} klarer “${esc(e.title)}”</div><div class="p">+${esc(e.pts)}</div><div class="t" style="grid-column:2">${when(e.at)}</div>${S.db&&S.isAdmin?`<button class="x" type="button" data-del="${esc(e.id)}">Slet</button>`:'<span></span>'}${e.note?`<div class="n">“${esc(e.note)}”</div>`:''}</li>`).join(''):`<li class="empty"><span class="tc">Intet at se her. Endnu.</span>Den første episode venter på at blive skrevet.</li>`);
   $('more').hidden=list.length<=S.show;
 }
 function renderAdmin(){
-  const w=S.canWrite&&S.db;
+  const w=S.isAdmin&&S.db;$('adminform').hidden=!S.db||S.isAdmin||!S.uid;$('adminnote').hidden=S.isAdmin;
   $('plist').innerHTML=[...S.players].sort((a,b)=>a.name.localeCompare(b.name,'da')).map(p=>`<li><span style="display:flex;align-items:center;gap:10px">${avatar(p.av,p.id,40)}${esc(p.name)}</span>${w?`<span style="display:flex;gap:6px"><button class="x" type="button" data-ed="${esc(p.id)}">Avatar</button><button class="x" type="button" data-dp="${esc(p.id)}">Fjern</button></span>`:''}</li>`).join('')||'<li><span class="hint">Ingen endnu.</span></li>';
   $('cedit').innerHTML=[...S.chals].sort((a,b)=>(a.title||'').localeCompare(b.title||'','da')).map(c=>`<li><span>${esc(c.title)}</span>${w?`<span style="display:flex;gap:6px;align-items:center;flex:none"><input type="number" inputmode="numeric" class="cp" data-cp="${esc(c.id)}" value="${+c.pts||0}" aria-label="Point for ${esc(c.title)}" style="width:72px;min-height:40px;padding:4px 8px;background:#000;border:1px solid var(--line);border-radius:6px;text-align:right"> p<button class="x" type="button" data-dc="${esc(c.id)}">Fjern</button></span>`:`<b>${esc(c.pts)} p</b>`}</li>`).join('')||'<li><span class="hint">Ingen endnu.</span></li>';
-  for(const f of ['padd','cadd'])$(f).hidden=!w;$('bulk').hidden=!w;$('bulkgo').hidden=!w;
+  const m=(S.canWrite||S.isAdmin)&&S.db;$('padd').hidden=!w;$('cadd').hidden=!m;$('bulk').hidden=!m;$('bulkgo').hidden=!m;$('bulkhint').hidden=!m;
 }
 const all=()=>{renderBoard();renderChips();renderChals();renderFeed();renderAdmin()};
 all();
@@ -357,7 +359,7 @@ all();
 function showCard(t,p,pid){$('cardav').innerHTML=pid?pav(pid,140):'';$('cardt').textContent=t;$('cardp').textContent=p;const c=$('card');c.classList.add('on');clearTimeout(showCard.h);showCard.h=setTimeout(()=>c.classList.remove('on'),2600)}
 $('card').addEventListener('click',()=>$('card').classList.remove('on'));
 
-const fail=e=>{const c=e&&e.code;if(c==='permission-denied'){S.canWrite=false;setRO();all();toast('Indtast gruppekoden for at registrere.')}else if(c==='resource-exhausted')toast('Gratis-kvoten er brugt for i dag. Prøv igen i morgen.');else toast('Det lykkedes ikke. Prøv igen om et øjeblik.')};
+const fail=e=>{const c=e&&e.code;if(c==='permission-denied'){toast(S.canWrite?'Det kræver admin-koden.':'Indtast gruppekoden først.')}else if(c==='resource-exhausted')toast('Gratis-kvoten er brugt for i dag. Prøv igen i morgen.');else toast('Det lykkedes ikke. Prøv igen om et øjeblik.')};
 function setRO(){const ro=!S.canWrite||!S.db;$('regbody').hidden=ro;$('romsg').hidden=!ro;$('codeform').hidden=!(ro&&S.db);$('romsg').textContent=S.db?'Alle kan følge med. For at registrere point skal du taste gruppekoden én gang på denne telefon.':'Forbinder til tavlen …'}
 
 document.addEventListener('click',async ev=>{
@@ -370,7 +372,7 @@ document.addEventListener('click',async ev=>{
   if(t.dataset.clear){S.focus=null;renderFeed();return}
   if(!S.db)return;
   try{
-    if(t.dataset.del){const e=S.entries.find(x=>x.id===t.dataset.del);if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Sikker?';setTimeout(()=>{if(t.isConnected){t.dataset.sure='';t.textContent='Fortryd'}},3000);return}
+    if(t.dataset.del){const e=S.entries.find(x=>x.id===t.dataset.del);if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Sikker?';setTimeout(()=>{if(t.isConnected){t.dataset.sure='';t.textContent='Slet'}},3000);return}
       await S.db.doc('entries/'+t.dataset.del).delete();toast(`Episoden er klippet ud${e?`: ${e.title}`:''}.`)}
     if(t.dataset.ed){openEditor(t.dataset.ed);return}
     if(t.dataset.save){const a={};for(const k in OPT)a[k]=pick({[k]:$('ed-'+k).value},k);t.disabled=true;await S.db.doc('players/'+t.dataset.save).update({av:a});$('editor').hidden=true;toast('Avatar gemt.');return}
@@ -408,7 +410,7 @@ $('more').addEventListener('click',()=>{S.show+=20;renderFeed()});
 $('go').addEventListener('click',async()=>{
   const p=S.players.find(x=>x.id===S.pid),c=S.chals.find(x=>x.id===S.cid);if(!p||!c||!S.db)return;
   const g=$('go');g.disabled=true;g.textContent='Registrerer …';
-  try{await S.db.collection('entries').add({pid:p.id,cid:c.id,title:String(c.title),pts:+c.pts||0,note:$('note').value.trim().slice(0,140),at:Date.now()});
+  try{await S.db.collection('entries').add({pid:p.id,cid:c.id,title:String(c.title),pts:+c.pts||0,note:$('note').value.trim().slice(0,140),at:Date.now(),by:S.uid});
     showCard(`${p.name} klarer “${c.title}”`,`+${c.pts} point`,p.id);$('note').value='';S.cid=null;renderChals();
   }catch(e){fail(e)}finally{renderGo()}
 });
@@ -451,13 +453,16 @@ const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
             doc:p=>({update:d=>F.updateDoc(F.doc(fs,p),d),delete:()=>F.deleteDoc(F.doc(fs,p))})};
   S.db=db;S.canWrite=false;
   let uid=null;
-  const checkMember=async()=>{try{const m=await F.getDoc(F.doc(fs,'members/'+uid));S.canWrite=m.exists()}catch{S.canWrite=false}setRO();all()};
+  const checkMember=async()=>{S.uid=uid;try{const m=await F.getDoc(F.doc(fs,'members/'+uid));S.canWrite=m.exists()}catch{S.canWrite=false}try{const a=await F.getDoc(F.doc(fs,'admins/'+uid));S.isAdmin=a.exists()}catch{S.isAdmin=false}setRO();all();maybeSeed()};
   try{const cred=await A.signInAnonymously(auth);uid=cred.user.uid;await checkMember()}catch(e){setRO();$('romsg').textContent='Login til tavlen fejlede. Er “Anonymous” slået til under Authentication i Firebase?';}
   $('codeform').addEventListener('submit',async ev=>{ev.preventDefault();if(!uid)return;const code=$('codein').value.trim();
     try{await F.setDoc(F.doc(fs,'members/'+uid),{code,at:Date.now()});$('codein').value='';await checkMember();toast('Velkommen i banden. Du kan nu registrere.');maybeSeed()}
     catch(e){toast('Forkert gruppekode.')}});
+  $('adminform').addEventListener('submit',async ev=>{ev.preventDefault();if(!uid)return;const code=$('adminin').value.trim();
+    try{await F.setDoc(F.doc(fs,'admins/'+uid),{code,at:Date.now()});$('adminin').value='';await checkMember();toast('Admin låst op på denne enhed.')}
+    catch(e){toast('Forkert admin-kode.')}});
   async function maybeSeed(){
-    if(!S.canWrite||S.seeding||!S.loaded)return;if(S.players.length||S.chals.length)return;S.seeding=true;
+    if(!S.isAdmin||S.seeding||!S.loaded)return;if(S.players.length||S.chals.length)return;S.seeding=true;
     try{const b=F.writeBatch(fs);for(const p of SEED.players)b.set(F.doc(fs,'players/'+p.id),{name:p.name,av:p.av,at:p.at});for(const c of SEED.challenges)b.set(F.doc(fs,'challenges/'+c.id),{title:c.title,pts:c.pts,at:c.at});await b.commit();toast('Deltagere og challenges er lagt ind.')}catch(e){fail(e)}
   }
   let got=0,seen=new Set();const timer=setTimeout(()=>{$('status').textContent=got?'Stillingen er måske ikke helt opdateret.':'Kan ikke nå tavlen lige nu. Den prøver igen af sig selv.'},10000);
