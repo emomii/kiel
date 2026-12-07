@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banden tager til Kiel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* VOICE: deadpan sitcom title cards — dry, funny, black and white, with Christmas warmth sneaking in.
+   IDEA: every moment of the trip is an episode title card: white serif on black.
+   PICTURE: the hero title card under a sagging string of Christmas lights, snow drifting.
+   COLOUR and TYPE: black ground, white ink, light-bulb red #e23b3b, pine #2f9e5b, warm bulb gold #f4c04e. Fraunces for cards, Figtree for UI.
+   LAYOUT: card → leaderboard → register → episode feed → settings, one column up to 760px. */
+:root{color-scheme:dark;--bg:#000;--ink:#f6f3ea;--mute:#a7a39a;--line:#2a2a2a;--card:#0d0d0d;--red:#e23b3b;--pine:#2f9e5b;--gold:#f4c04e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.tc{font-family:Fraunces,Windsor,Georgia,serif;font-weight:700;letter-spacing:-.01em;font-variation-settings:"opsz" 144}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+h2{font:700 clamp(26px,5vw,34px)/1.1 Fraunces,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;min-height:min(78vh,620px);padding:96px 0 0;display:grid;place-items:center;text-align:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.lights{position:absolute;top:0;left:0;width:100%;height:90px}
+.snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 30%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 10%,#fff8 50%,transparent 51%),radial-gradient(2.5px 2.5px at 45% 60%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 75%,#fff7 50%,transparent 51%),radial-gradient(2px 2px at 10% 85%,#fff5 50%,transparent 51%);background-size:300px 300px;animation:fall 14s linear infinite}
+@keyframes fall{to{background-position:60px 300px,-40px 300px,30px 300px,-20px 300px,50px 300px}}
+.hero h1{font-size:clamp(40px,9vw,84px);line-height:1.02;margin:0;padding:0 12px;text-wrap:balance}
+.hero .meta{margin-top:22px;color:var(--mute);font-size:15px}
+.hero .meta b{color:var(--ink);font-weight:600}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:clamp(6px,2vw,16px);width:min(560px,92vw);margin:28px auto 0}
+.pod{display:flex;flex-direction:column;align-items:center;min-width:0}
+.pod .av{width:clamp(64px,16vw,104px);height:auto;aspect-ratio:1;margin-bottom:8px;border-radius:50%}
+.pod.p1 .av{width:clamp(84px,21vw,136px);box-shadow:0 0 0 3px var(--gold),0 0 36px #f4c04e55}
+.pod.p2 .av{box-shadow:0 0 0 3px #d9d9d9}.pod.p3 .av{box-shadow:0 0 0 3px #c98a54}
+.pod .who{font-weight:700;font-size:clamp(14px,3.4vw,18px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{color:var(--mute);font-size:14px;margin-bottom:8px}
+.pod .blk{width:100%;border-radius:6px 6px 0 0;display:grid;place-items:start center;padding-top:10px;font:700 clamp(30px,7vw,48px)/1 Fraunces,Georgia,serif;color:#000}
+.pod.p1 .blk{height:clamp(110px,22vw,150px);background:linear-gradient(#f9d77a,var(--gold))}
+.pod.p2 .blk{height:clamp(80px,16vw,110px);background:linear-gradient(#f2f2f2,#bdbdbd)}
+.pod.p3 .blk{height:clamp(58px,12vw,80px);background:linear-gradient(#e3a874,#b0703f)}
+.pod.empty .blk{opacity:.25}
+.status{margin-top:14px;font-size:14px;color:var(--gold);min-height:1.5em}
+</style>
+<header class="hero">
+  <svg class="lights" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true" id="lights"></svg>
+  <div class="snow"></div>
+  <div>
+    <h1 class="tc">Banden tager<br>til Kiel</h1>
+    <div class="meta">Kiel, Tyskland &nbsp;·&nbsp; <b id="clock">—</b> &nbsp;·&nbsp; Juletur 2026</div>
+    <div class="status" id="status">Henter stillingen …</div>
+    <div class="podium" id="podium" aria-label="Top 3"></div>
+  </div>
+</header>
+
+<style>
+.band{padding:clamp(32px,6vw,64px) 0;border-bottom:1px solid var(--line)}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:34px 52px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.row .rk{font:700 30px/1 Fraunces,Georgia,serif;text-align:center;color:var(--mute)}
+.row:nth-child(1) .rk{color:var(--gold)}.row:nth-child(2) .rk{color:#d9d9d9}.row:nth-child(3) .rk{color:#c98a54}
+.row:nth-child(1){border-color:var(--gold);box-shadow:0 0 24px #f4c04e22}
+.nm{font-weight:700;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.bar{height:6px;background:#1c1c1c;border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:3px;transition:width .6s}
+.row:nth-child(1) .bar i{background:var(--gold)}
+.pt{font:700 28px/1 Fraunces,Georgia,serif;text-align:right;white-space:nowrap}
+.pt small{display:block;font:400 12px Figtree,sans-serif;color:var(--mute);margin-top:4px}
+.empty{padding:28px 18px;text-align:center;border:1px dashed var(--line);border-radius:6px;color:var(--mute)}
+.empty .tc{color:var(--ink);font-size:22px;display:block;margin-bottom:6px}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Stillingen</h2>
+  <p class="sub" id="leadline">Hvem fører, og hvem er bare med for gløggens skyld.</p>
+  <ol class="board" id="board"></ol>
+</div></section>
+
+<style>
+.lbl{display:block;font-weight:600;font-size:14px;margin:18px 0 8px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:5px 16px 5px 6px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.chip[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink);font-weight:700}
+.search{width:100%;min-height:44px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.clist{display:grid;gap:6px;max-height:340px;overflow:auto;margin-top:8px;padding-right:2px}
+.ch{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;padding:10px 14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.ch b{font:700 18px Fraunces,Georgia,serif;white-space:nowrap;color:var(--gold)}
+.ch[aria-pressed=true]{border-color:var(--red);background:#1e0909}
+.go{margin-top:20px;width:100%;min-height:56px;border:0;border-radius:6px;background:var(--red);color:#fff;font-weight:700;font-size:18px}
+.go:disabled{background:#2a2a2a;color:#777;cursor:not-allowed}
+.note{width:100%;min-height:44px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.ro{padding:14px 16px;border:1px solid var(--line);border-radius:6px;color:var(--mute);font-size:15px}
+</style>
+<section class="band" id="reg"><div class="wrap">
+  <h2>Registrér en bedrift</h2>
+  <p class="sub">Vælg hvem, vælg hvad. Pointene kommer af sig selv.</p>
+  <div class="ro" id="romsg" hidden></div>
+  <form class="inl" id="codeform" hidden style="margin-top:10px"><input id="codein" placeholder="Gruppekode" autocomplete="off" required><button class="btn">Lås op</button></form>
+  <div id="regbody">
+    <span class="lbl">Hvem gjorde det?</span>
+    <div class="chips" id="pchips"></div>
+    <span class="lbl">Hvilken challenge?</span>
+    <input class="search" id="q" type="search" placeholder="Søg i challenges …" autocomplete="off">
+    <div class="clist" id="clist"></div>
+    <span class="lbl">Vidneudsagn (valgfrit)</span>
+    <input class="note" id="note" maxlength="140" placeholder="Fx “Klaus så det hele og kan bekræfte”">
+    <button class="go" id="go" disabled>Vælg en person og en challenge</button>
+  </div>
+</div></section>
+
+<style>
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ep{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px}.ep>.av{grid-row:span 2}.ep .n{grid-column:2/-1}
+.ep .tc{font-size:19px;line-height:1.25}
+.ep .t{color:var(--mute);font-size:13px}
+.ep .n{color:var(--mute);font-size:14px;font-style:italic}
+.ep .p{font:700 20px Fraunces,Georgia,serif;color:var(--pine);white-space:nowrap;text-align:right}
+.x{background:none;border:1px solid var(--line);border-radius:6px;color:var(--mute);font-size:13px;min-height:36px;padding:4px 10px;justify-self:end}
+.x:hover{color:var(--red);border-color:var(--red)}
+.more{margin-top:12px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;min-height:44px;padding:8px 16px}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Episodeguiden</h2>
+  <p class="sub">Alt hvad banden har lavet, nyeste først.</p>
+  <ol class="feed" id="feed"></ol>
+  <button class="more" id="more" hidden>Vis flere episoder</button>
+</div></section>
+
+<style>
+details{border:1px solid var(--line);border-radius:6px;margin-top:12px;background:var(--card)}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px}
+.pad{padding:0 16px 16px}
+.mini{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.mini li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mini li span{overflow:hidden;text-overflow:ellipsis}
+.inl{display:flex;gap:8px;flex-wrap:wrap}
+.inl input{flex:1 1 160px;min-height:44px;padding:8px 12px;background:#000;border:1px solid var(--line);border-radius:6px}
+.inl input[type=number]{flex:0 0 96px}
+.btn{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:#000;font-weight:700}
+textarea{width:100%;min-height:140px;padding:10px 12px;background:#000;border:1px solid var(--line);border-radius:6px;font-size:15px}
+.hint{color:var(--mute);font-size:14px;margin:8px 0}
+#editor{border:1px solid var(--gold);border-radius:6px;padding:16px;margin:0 0 14px;display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:start}
+#editor .f{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#editor label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+#editor select{min-height:44px;background:#000;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+@media(max-width:600px){#editor{grid-template-columns:1fr;justify-items:center}#editor .f{width:100%}}
+footer{padding:40px 0 60px;color:var(--mute);font-size:14px;text-align:center}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Bag kulisserne</h2>
+  <p class="sub">Deltagere og challenges. Ændringer slår igennem for alle med det samme.</p>
+  <details id="dp"><summary>Deltagere</summary><div class="pad">
+    <ul class="mini" id="plist"></ul>
+    <div id="editor" hidden></div>
+    <form class="inl" id="padd"><input id="pname" maxlength="30" placeholder="Navn" required><button class="btn">Tilføj</button></form>
+  </div></details>
+  <details id="dc"><summary>Challenges og point</summary><div class="pad">
+    <ul class="mini" id="cedit"></ul>
+    <form class="inl" id="cadd"><input id="ctitle" maxlength="80" placeholder="Challenge" required><input id="cpts" type="number" inputmode="numeric" placeholder="Point" required><button class="btn">Tilføj</button></form>
+    <p class="hint">Har du en hel liste? Indsæt én challenge pr. linje som <b>Challenge ; point</b>.</p>
+    <textarea id="bulk" placeholder="Drik en gløgg på under 10 sek ; 10&#10;Sig “Frohe Weihnachten” til en fremmed ; 5"></textarea>
+    <div class="inl" style="margin-top:8px"><button class="btn" id="bulkgo" type="button">Importér liste</button></div>
+  </div></details>
+</div></section>
+
+<footer class="wrap">Tryk på en deltager i stillingen eller på podiet for at se, hvad vedkommende har klaret.<br><span id="who"></span></footer>
+
+<style>
+.card{position:fixed;inset:0;background:#000;display:grid;place-items:center;text-align:center;z-index:9;padding:24px;opacity:0;pointer-events:none;transition:opacity .35s}
+.card.on{opacity:1;pointer-events:auto}
+.card .tc{font-size:clamp(34px,8vw,72px);line-height:1.08;max-width:14ch;text-wrap:balance}
+.card .pts{margin-top:18px;color:var(--gold);font:600 20px Figtree,sans-serif}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#000;padding:12px 18px;border-radius:6px;font-weight:600;z-index:10;display:none;max-width:90vw}
+</style>
+<div class="card" id="card" role="status" aria-live="polite"><div><div id="cardav" style="margin-bottom:18px"></div><div class="tc" id="cardt"></div><div class="pts" id="cardp"></div></div></div>
+<style>
+.sheet{position:fixed;inset:0;z-index:8;display:grid;align-items:end;justify-items:center;background:#000b;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .in{width:min(640px,100%);max-height:88vh;overflow:auto;background:#0b0b0b;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:20px max(4vw,18px) 32px;transform:translateY(30px);transition:transform .25s}
+.sheet.on .in{transform:none}
+.sh-top{display:flex;gap:16px;align-items:center}
+.sh-top .av{width:88px;height:88px;flex:none;border-radius:50%}
+.sh-top h3{font:700 32px/1.05 Fraunces,Georgia,serif;margin:0}
+.sh-top p{margin:4px 0 0;color:var(--mute)}
+.shx{margin-left:auto;align-self:start;background:none;border:1px solid var(--line);color:var(--ink);border-radius:50%;width:44px;height:44px;font-size:20px;flex:none}
+.sh-h{font-weight:700;margin:22px 0 8px;font-size:15px;color:var(--mute)}
+.done{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.done li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.done b{font:700 18px Fraunces,Georgia,serif;color:var(--pine);white-space:nowrap;text-align:right}
+.done small{color:var(--mute);font-size:13px;grid-column:1/-1}
+.todo{display:flex;flex-wrap:wrap;gap:6px}
+.todo span{font-size:14px;padding:6px 10px;border:1px dashed var(--line);border-radius:999px;color:var(--mute)}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shname"><div class="in" id="shin"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={players:[],chals:[],entries:[],pid:null,cid:null,canWrite:true,show:15,focus:null,db:null};
+
+/* string lights */
+(()=>{const cols=['#e23b3b','#2f9e5b','#f4c04e','#f6f3ea'];let d='M0 8 ',b='';
+for(let i=0;i<=10;i++){const x=i*100;d+=`Q${x+50} 60 ${x+100} 8 `}
+for(let i=0;i<40;i++){const x=12+i*25,t=((x%100)/100),y=8+4*52*t*(1-t);const c=cols[i%4];
+b+=`<rect x="${x-1.5}" y="${y}" width="3" height="5" fill="#555"/><ellipse cx="${x}" cy="${y+12}" rx="5" ry="8" fill="${c}"/><ellipse cx="${x}" cy="${y+12}" rx="14" ry="16" fill="${c}" opacity=".18"/>`}
+$('lights').innerHTML=`<path d="${d}" stroke="#333" stroke-width="2" fill="none"/>`+b})();
+
+/* avatars: every value is looked up in these tables, never inserted raw */
+const OPT={
+ hair:{full:'Fyldigt',short:'Kort',wavy:'Kort bølget',bun:'Knold',thin:'Tyndt',long:'Langt',curly:'Krøllet',longcurly:'Langt krøllet',big:'Stort langt hår',longwavy:'Langt bølget',xlongwavy:'Meget langt bølget',longstraight:'Langt glat (midterskilning)',braids:'Fletninger med krøller',baby:'Babytjavs',bald:'Skaldet'},
+ hc:{rod:['Rødt','#c4572b'],blond:['Blondt','#e2c070'],brun:['Brunt','#6b4226'],mellembrun:['Mellembrunt','#8a5a34'],morkbrun:['Mørkebrunt','#3e2617'],sort:['Sort','#1f1a17'],graa:['Gråt','#9a9a9a'],hvid:['Hvidt','#eeeeee']},
+ beard:{none:'Intet',stubble:'Skægstubbe',short:'Lidt skæg',full:'Fuldskæg',stache:'Overskæg'},
+ skin:{lys:['Lys','#f6d7bf'],lysm:['Lys-medium','#e9b993'],med:['Medium','#c98e62'],morkm:['Mørk-medium','#8d5a3b'],mork:['Mørk','#5c3a26']},
+ shirt:{rod:['Rød julesweater','#9b2222'],gron:['Grøn julesweater','#1f6b40'],sort:['Sort','#2a2a2a'],bla:['Blå','#28417a'],creme:['Creme strik','#d9cfb8'],farve:['Farverig julesweater','#7b2d8f']},
+ extra:{none:'Intet',amber:'Rav-halskæde',beer:'Ølkrus',glogg:'Gløggkrus',whiteglogg:'Hvid gløgg',pacifier:'Sut',scarf:'Halstørklæde',pearls:'Perlekæde',stetho:'Stetoskop'},
+ hat:{none:'Ingen',santa:'Nissehue',beanie:'Hue',wreath:'Julekrans i håret'},
+ glasses:{no:'Nej',yes:'Ja'},
+ ear:{none:'Ingen',gold:'Guldøreringe',pearl:'Perleøreringe'},
+ print:{none:'Intet',kettlebell:'Kettlebell',barbell:'Vægtstang',cross:'Rødt kors',bee:'Bi'}};
+const DEF={hair:'short',hc:'brun',beard:'none',skin:'lys',shirt:'rod',extra:'none',hat:'none',glasses:'no',print:'none',ear:'none'};
+const pick=(a,k)=>a&&Object.hasOwn(OPT[k],a[k])?a[k]:DEF[k];
+const col=(k,v)=>OPT[k][v][1];
+function avatar(a,seed,px){
+  const g=k=>pick(a,k),H=col('hc',g('hc')),SK=col('skin',g('skin')),SH=col('shirt',g('shirt'));
+  let h=0;for(const c of String(seed||''))h=(h*31+c.charCodeAt(0))>>>0;
+  const bg=['#3a1414','#123524','#3b2e0e','#1d2440','#2b1736'][h%5];
+  let s=`<circle cx="50" cy="50" r="50" fill="${bg}"/>`;
+  s+=`<path d="M14 104 Q16 78 50 75 Q84 78 86 104Z" fill="${SH}"/>`;
+  if(g('shirt')==='farve')s+=`<path d="M14 86 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5" stroke="#f4c04e" stroke-width="3" fill="none"/><path d="M14 94 h72" stroke="#2fbf9b" stroke-width="3.5" stroke-dasharray="5 4"/>`+[22,34,46,58,70,80].map((x,i)=>`<circle cx="${x}" cy="100" r="2.6" fill="${['#e23b3b','#f4c04e','#2fbf9b','#ff7ab8','#5ab0ff','#f4c04e'][i]}"/>`).join('');
+  if(g('shirt')==='rod'||g('shirt')==='gron')s+=`<path d="M22 92 h56" stroke="#f6f3ea" stroke-width="3" stroke-dasharray="4 4"/>`;
+  {const pc=g('shirt')==='creme'?'#2a2a2a':'#f6f3ea',pr=g('print');
+  if(pr==='kettlebell')s+=`<path d="M39 88 Q39 81 44 81 Q49 81 49 88" stroke="${pc}" stroke-width="2.6" fill="none"/><circle cx="44" cy="93" r="6.5" fill="${pc}"/>`;
+  if(pr==='bee')s+=`<ellipse cx="40" cy="84" rx="4" ry="2.6" fill="#fff9" transform="rotate(-25 40 84)"/><ellipse cx="48" cy="84" rx="4" ry="2.6" fill="#fff9" transform="rotate(25 48 84)"/><ellipse cx="44" cy="90" rx="5.5" ry="4.2" fill="#f4c04e"/><path d="M42 86.2 v7.6 M45.5 86.2 v7.6" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="38.8" cy="90" r="1.9" fill="#1a1a1a"/>`;
+  if(pr==='cross')s+=`<circle cx="45" cy="90" r="7" fill="#fff" stroke="#0002"/><path d="M43.3 85.5 h3.4 v2.8 h2.8 v3.4 h-2.8 v2.8 h-3.4 v-2.8 h-2.8 v-3.4 h2.8Z" fill="#e23b3b"/>`;
+  if(pr==='barbell')s+=`<path d="M30 90 h28" stroke="${pc}" stroke-width="2"/><rect x="32" y="84" width="4" height="12" rx="1" fill="${pc}"/><rect x="52" y="84" width="4" height="12" rx="1" fill="${pc}"/><rect x="36.5" y="86" width="2.5" height="8" rx="1" fill="${pc}"/><rect x="49" y="86" width="2.5" height="8" rx="1" fill="${pc}"/>`;}
+  s+=`<rect x="43" y="64" width="14" height="14" fill="${SK}"/><path d="M43 74 h14" stroke="#0003" stroke-width="3"/>`;
+  if(g('hair')==='longstraight')s+=`<path d="M29 42 Q24 70 26 92 L40 92 L41 60Z M71 42 Q76 70 74 92 L60 92 L59 60Z" fill="${H}"/><path d="M31 60 v28 M69 60 v28" stroke="#0002" stroke-width="1.2"/>`;
+  if(g('hair')==='braids'){for(const [x0,dx] of [[29,-1],[35,0],[65,0],[71,1]]){for(let y=44;y<=84;y+=5)s+=`<ellipse cx="${x0+dx*(y-44)/10+((y/5)%2?1.2:-1.2)}" cy="${y}" rx="3.4" ry="3" fill="${H}" stroke="#0003" stroke-width=".6"/>`;const xe=x0+dx*4;s+=`<circle cx="${xe-2}" cy="91" r="3.3" fill="${H}"/><circle cx="${xe+2.5}" cy="93" r="3.3" fill="${H}"/><circle cx="${xe}" cy="96" r="3" fill="${H}"/>`}}
+  if(g('hair')==='xlongwavy')s+=`<path d="M30 40 Q20 50 27 58 Q19 67 26 75 Q18 84 25 92 Q20 99 30 102 L40 102 Q36 92 40 84 L42 60Z M70 40 Q80 50 73 58 Q81 67 74 75 Q82 84 75 92 Q80 99 70 102 L60 102 Q64 92 60 84 L58 60Z" fill="${H}"/><path d="M25 62 q4 4 0 9 M27 80 q4 4 0 9 M75 62 q-4 4 0 9 M73 80 q-4 4 0 9" stroke="#0002" stroke-width="1.4" fill="none"/>`;
+  if(g('hair')==='longwavy')s+=`<path d="M30 40 Q22 50 28 58 Q21 66 28 73 Q23 81 33 84 L41 60Z M70 40 Q78 50 72 58 Q79 66 72 73 Q77 81 67 84 L59 60Z" fill="${H}"/><path d="M27 60 q3 4 0 8 M73 60 q-3 4 0 8" stroke="#fff2" stroke-width="1.4" fill="none"/>`;
+  if(g('hair')==='big')s+=`<path d="M50 16 Q20 16 22 46 Q16 62 24 74 Q20 84 34 86 L42 60 L58 60 L66 86 Q80 84 76 74 Q84 62 78 46 Q80 16 50 16Z" fill="${H}"/><path d="M26 56 q4 6 0 12 M74 56 q-4 6 0 12" stroke="#fff2" stroke-width="1.6" fill="none"/>`;
+  if(g('hair')==='longcurly')s+=[[28,44],[25,53],[26,62],[29,71],[34,78],[72,44],[75,53],[74,62],[71,71],[66,78]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7.5" fill="${H}"/>`).join('');
+  if(g('hair')==='long')s+=`<path d="M28 44 Q26 74 34 80 L40 56Z M72 44 Q74 74 66 80 L60 56Z" fill="${H}"/>`;
+  s+=`<circle cx="30" cy="50" r="5" fill="${SK}"/><circle cx="70" cy="50" r="5" fill="${SK}"/><ellipse cx="50" cy="48" rx="20" ry="23" fill="${SK}"/>`;
+  const hair={full:`<path d="M29 47 Q26 22 50 22 Q74 22 71 47 Q67 32 50 31 Q33 32 29 47Z" fill="${H}"/>`,
+   short:`<path d="M30 43 Q31 24 50 24 Q69 24 70 43 Q62 33 50 32 Q38 33 30 43Z" fill="${H}"/>`,
+   wavy:`<path d="M30 45 Q28 22 50 22 Q72 22 70 45 Q67 38 63 37 Q60 32 55 35 Q50 31 45 35 Q40 32 37 37 Q33 38 30 45Z" fill="${H}"/><path d="M36 30 q4 -4 8 0 q4 -4 8 0 q4 -4 8 0" stroke="#fff2" stroke-width="1.5" fill="none"/>`,
+   bun:`<circle cx="50" cy="15" r="10" fill="${H}"/><path d="M44 22 h12" stroke="#0003" stroke-width="2.5"/><path d="M29 48 Q26 23 50 23 Q74 23 71 48 Q68 34 50 32 Q32 34 29 48Z" fill="${H}"/><path d="M40 26 Q46 30 44 34 M60 26 Q54 30 56 34" stroke="#0002" stroke-width="1.4" fill="none"/>`,
+   thin:`<path d="M30 48 Q29 37 34 33 L36 46Z M70 48 Q71 37 66 33 L64 46Z" fill="${H}"/><path d="M42 28 Q50 25 58 28 M45 31 Q50 28 55 31" stroke="${H}" stroke-width="1.6" fill="none" opacity=".75"/>`,
+   long:`<path d="M28 50 Q25 21 50 21 Q75 21 72 50 Q68 31 50 30 Q32 31 28 50Z" fill="${H}"/>`,
+   curly:[30,38,46,54,62,70].map((x,i)=>`<circle cx="${x}" cy="${i%2?27:31}" r="7" fill="${H}"/>`).join('')+`<circle cx="29" cy="39" r="6" fill="${H}"/><circle cx="71" cy="39" r="6" fill="${H}"/>`,
+   longcurly:[30,38,46,54,62,70].map((x,i)=>`<circle cx="${x}" cy="${i%2?25:29}" r="8" fill="${H}"/>`).join('')+`<circle cx="28" cy="38" r="7" fill="${H}"/><circle cx="72" cy="38" r="7" fill="${H}"/>`,
+   big:`<path d="M28 50 Q24 19 50 19 Q76 19 72 50 Q70 34 58 30 Q50 36 38 32 Q30 36 28 50Z" fill="${H}"/>`,
+   longwavy:`<path d="M28 50 Q25 20 50 20 Q75 20 72 50 Q70 38 64 35 Q60 30 54 33 Q48 29 42 33 Q36 31 33 37 Q29 41 28 50Z" fill="${H}"/><path d="M38 25 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0" stroke="#fff2" stroke-width="1.4" fill="none"/>`,
+   xlongwavy:`<path d="M28 50 Q25 20 50 20 Q75 20 72 50 Q70 38 64 35 Q60 30 54 33 Q48 29 42 33 Q36 31 33 37 Q29 41 28 50Z" fill="${H}"/><path d="M38 25 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0" stroke="#fff2" stroke-width="1.4" fill="none"/>`,
+   baby:`<path d="M31 42 Q32 25 50 25 Q68 25 69 42 Q60 33 50 33 Q40 33 31 42Z" fill="${H}" opacity=".45"/><path d="M49 30 q-3 -8 3 -9 q5 0 3 5 q-2 3 -4 0" stroke="${H}" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="37" cy="57" r="4" fill="#ff8a8a" opacity=".35"/><circle cx="63" cy="57" r="4" fill="#ff8a8a" opacity=".35"/>`,
+   longstraight:`<path d="M28 52 Q25 19 50 19 Q75 19 72 52 Q70 32 51 26 L50 30 L49 26 Q30 32 28 52Z" fill="${H}"/>`,
+   braids:`<path d="M28 50 Q25 19 50 19 Q75 19 72 50 Q70 31 50 27 Q30 31 28 50Z" fill="${H}"/><path d="M50 20 v7 M40 22 Q36 30 32 40 M60 22 Q64 30 68 40 M45 20.5 Q42 28 38 34 M55 20.5 Q58 28 62 34" stroke="#0004" stroke-width="1" fill="none"/>`,
+   bald:''}[g('hair')];
+  s+=hair;
+  const b=g('beard');
+  if(b==='stubble')s+=`<path d="M31 52 Q32 72 50 72 Q68 72 69 52 Q66 67 50 68 Q34 67 31 52Z" fill="${H}" opacity=".35"/><ellipse cx="50" cy="63" rx="9" ry="5" fill="${H}" opacity=".25"/>`;
+  if(b==='short')s+=`<path d="M31 51 Q31 75 50 75 Q69 75 69 51 Q66 66 58 64 Q50 61 42 64 Q34 66 31 51Z" fill="${H}" opacity=".85"/>`;
+  if(b==='full')s+=`<path d="M30 49 Q28 84 50 84 Q72 84 70 49 Q66 66 58 64 Q50 61 42 64 Q34 66 30 49Z" fill="${H}"/>`;
+  if(b==='short'||b==='full'||b==='stache')s+=`<path d="M41 61 Q50 56 59 61 Q50 60 41 61Z" fill="${H}" stroke="${H}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s+=`<path d="M38 41 l7 -1 M55 40 l7 1" stroke="${H}" stroke-width="${g('hair')==='baby'?1.6:2.4}" stroke-linecap="round" opacity="${g('hair')==='baby'?.4:1}"/>`;
+  s+=`<circle cx="42" cy="48" r="2.4" fill="#1a1a1a"/><circle cx="58" cy="48" r="2.4" fill="#1a1a1a"/><circle cx="42.8" cy="47.2" r=".8" fill="#fff"/><circle cx="58.8" cy="47.2" r=".8" fill="#fff"/>`;
+  s+=`<path d="M50 50 Q54 56 49 57" stroke="#0004" stroke-width="1.6" fill="none"/>`;
+  s+=`<path d="M44 64 Q50 ${b==='full'?67:68} 56 64" stroke="${/mork/.test(g('skin'))?'#1c0b06':'#5a2a20'}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  if(g('extra')==='pacifier')s+=`<ellipse cx="50" cy="64" rx="8" ry="4.6" fill="#5ab0ff"/><circle cx="50" cy="64" r="2" fill="#3a8ad8"/><circle cx="50" cy="69" r="3.6" stroke="#f4c04e" stroke-width="1.8" fill="none"/>`;
+  if(g('glasses')==='yes')s+=`<circle cx="42" cy="48" r="6.5" stroke="#e8e8e8" stroke-width="1.8" fill="#fff1"/><circle cx="58" cy="48" r="6.5" stroke="#e8e8e8" stroke-width="1.8" fill="#fff1"/><path d="M48.5 48 h3 M35.5 47 L31 45 M64.5 47 L69 45" stroke="#e8e8e8" stroke-width="1.6"/>`;
+  const x=g('extra');
+  if(x==='amber')s+=`<path d="M37 73 Q50 85 63 73" stroke="#d9b45a" stroke-width="1.6" fill="none"/><path d="M50 79 L56 84 L53 92 L47 92 L44 84Z" fill="#e8902a" stroke="#ffcf7a" stroke-width=".8"/><path d="M50 81 L53 84 L49 88Z" fill="#ffd08a"/>`;
+  if(x==='stetho')s+=`<path d="M37 73 Q35 88 46 89 Q54 89 52 80 M63 73 Q65 84 58 86" stroke="#4aa8b8" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="58" cy="89" r="4.2" fill="#d9dde2" stroke="#8a9099" stroke-width="1.2"/>`;
+  if(x==='scarf')s+=`<path d="M34 74 Q50 82 66 74 L66 81 Q50 89 34 81Z" fill="#e23b3b"/><path d="M40 77 v8 M48 79 v8 M56 79 v8 M62 77 v7" stroke="#f6f3ea" stroke-width="2.4"/><rect x="56" y="80" width="8" height="18" fill="#e23b3b"/>`;
+  if(x==='beer'||x==='glogg'||x==='whiteglogg')s+=`<rect x="64" y="78" width="16" height="20" rx="2" fill="${{beer:'#f4c04e',glogg:'#7a1d2a',whiteglogg:'#f3e3a6'}[x]}" stroke="#eee" stroke-width="1.5"/><path d="M80 82 q7 0 7 6 q0 6 -7 6" stroke="#eee" stroke-width="2" fill="none"/>`+(x==='beer'?`<path d="M63 79 q4 -5 9 -2 q5 -4 9 1 v3 h-18Z" fill="#fff"/>`:`<path d="M68 76 q2 -4 0 -7 M74 76 q2 -4 0 -7" stroke="#ddd" stroke-width="1.2" fill="none"/>`);
+  if(x==='pearls')s+=Array.from({length:11},(_,i)=>{const t=Math.PI*(0.15+0.7*i/10);return `<circle cx="${(50-15*Math.cos(t)).toFixed(1)}" cy="${(74+8*Math.sin(t)).toFixed(1)}" r="1.9" fill="#fbf6ea" stroke="#0002" stroke-width=".4"/>`}).join('');
+  const er=g('ear');
+  if(er==='gold')s+=`<circle cx="29" cy="58" r="3.4" stroke="#f4c04e" stroke-width="1.5" fill="none"/><circle cx="71" cy="58" r="3.4" stroke="#f4c04e" stroke-width="1.5" fill="none"/>`;
+  if(er==='pearl')s+=`<circle cx="29" cy="56.5" r="2.2" fill="#fbf6ea"/><circle cx="71" cy="56.5" r="2.2" fill="#fbf6ea"/>`;
+  const ht=g('hat');
+  if(ht==='santa')s+=`<path d="M29 35 Q34 10 58 9 Q78 9 86 30 L76 31 Q66 20 50 22 Q36 23 29 35Z" fill="#d42a2a"/><rect x="26" y="29" width="48" height="9" rx="4.5" fill="#f6f3ea"/><circle cx="86" cy="31" r="5.5" fill="#f6f3ea"/>`;
+  if(ht==='wreath'){let w='';for(let i=0;i<=12;i++){const t=Math.PI*(1.08+0.84*i/12),x=50+23*Math.cos(t),y=40+18*Math.sin(t),r=(t*180/Math.PI+90).toFixed(0);w+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="2.6" fill="${i%2?'#2f8a4f':'#1f6b40'}" transform="rotate(${r} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}
+    for(const i of [2,5,8,11]){const t=Math.PI*(1.08+0.84*i/12);w+=`<circle cx="${(50+23*Math.cos(t)).toFixed(1)}" cy="${(40+18*Math.sin(t)-1).toFixed(1)}" r="2.1" fill="#e23b3b"/>`}
+    w+=[0,72,144,216,288].map(d=>`<circle cx="${(33+3.2*Math.cos(d*Math.PI/180)).toFixed(1)}" cy="${(30+3.2*Math.sin(d*Math.PI/180)).toFixed(1)}" r="2.8" fill="#ffd1e0"/>`).join('')+`<circle cx="33" cy="30" r="2" fill="#f4c04e"/>`;s+=w}
+  if(ht==='beanie')s+=`<path d="M28 38 Q28 15 50 15 Q72 15 72 38Z" fill="#1f6b40"/><rect x="27" y="32" width="46" height="8" rx="3" fill="#174f30"/><circle cx="50" cy="14" r="5" fill="#f6f3ea"/>`;
+  return `<svg class="av" viewBox="0 0 100 100" width="${px}" height="${px}" aria-hidden="true"><clipPath id="c${px}${h}"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#c${px}${h})">${s}</g></svg>`;
+}
+const pav=(id,px)=>{const p=S.players.find(x=>x.id===id);return avatar(p?.av,id,px)};
+
+const tick=()=>{$('clock').textContent=new Date().toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,30000);
+
+const pname=id=>S.players.find(p=>p.id===id)?.name||'En tidligere deltager';
+const when=ms=>{const d=new Date(ms);return d.toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short'})+' kl. '+d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})};
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200)};
+const sorted=a=>[...a].sort((x,y)=>(x.at||0)-(y.at||0));
+
+function renderPodium(rows){
+  const el=$('podium');if(!el)return;
+  if(!rows.length||!rows[0].t){el.innerHTML='';el.hidden=true;return}
+  el.hidden=false;
+  const slot=(r,n)=>r&&r.t?`<div class="pod p${n}" data-p="${esc(r.id)}" style="cursor:pointer" role="button" tabindex="0">${avatar(r.av,r.id,120)}<div class="who">${esc(r.name)}</div><div class="sc">${r.t} point</div><div class="blk">${n}</div></div>`:`<div class="pod p${n} empty"><div class="blk">${n}</div></div>`;
+  el.innerHTML=slot(rows[1],2)+slot(rows[0],1)+slot(rows[2],3);
+}
+function renderBoard(){
+  const tot={},cnt={};S.entries.forEach(e=>{tot[e.pid]=(tot[e.pid]||0)+(+e.pts||0);cnt[e.pid]=(cnt[e.pid]||0)+1});
+  const rows=S.players.map(p=>({...p,t:tot[p.id]||0,c:cnt[p.id]||0})).sort((a,b)=>b.t-a.t||a.name.localeCompare(b.name,'da'));
+  renderPodium(rows);
+  const max=Math.max(1,...rows.map(r=>r.t));
+  if(!rows.length){$('board').innerHTML=`<li class="empty"><span class="tc">Banden er ikke mødt op endnu.</span>Tilføj deltagerne under “Bag kulisserne” nederst.</li>`;$('leadline').textContent='Ingen deltagere endnu.';return}
+  let rank=0,prev=null;
+  $('board').innerHTML=rows.map((r,i)=>{if(r.t!==prev){rank=i+1;prev=r.t}
+    return `<li class="row" data-p="${esc(r.id)}" style="cursor:pointer"><div class="rk">${rank}</div>${avatar(r.av,r.id,52)}<div><div class="nm">${esc(r.name)}<small>${r.c} ${r.c===1?'challenge':'challenges'} klaret</small></div><div class="bar"><i style="width:${(r.t/max*100).toFixed(1)}%"></i></div></div><div class="pt">${r.t}<small>point</small></div></li>`}).join('');
+  const top=rows[0],sec=rows[1];
+  $('leadline').textContent=!top.t?'Alle står på nul. Nogen må lægge ud.':sec&&sec.t===top.t?`Delt føring på ${top.t} point. Spændingen er ulidelig.`:`${top.name} fører${sec?` med ${top.t-sec.t} point ned til ${sec.name}`:''}.`;
+}
+function renderChips(){
+  $('pchips').innerHTML=S.players.length?[...S.players].sort((a,b)=>a.name.localeCompare(b.name,'da')).map(p=>`<button class="chip" type="button" data-id="${esc(p.id)}" aria-pressed="${p.id===S.pid}">${avatar(p.av,p.id,32)}${esc(p.name)}</button>`).join(''):`<span class="hint">Ingen deltagere endnu.</span>`;
+}
+function renderChals(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=[...S.chals].sort((a,b)=>(a.title||'').localeCompare(b.title||'','da')).filter(c=>!q||(c.title||'').toLowerCase().includes(q));
+  $('clist').innerHTML=list.length?list.map(c=>`<button class="ch" type="button" data-id="${esc(c.id)}" aria-pressed="${c.id===S.cid}"><span>${esc(c.title)}</span><b>${esc(c.pts)} p</b></button>`).join(''):`<span class="hint">${S.chals.length?'Ingen challenges matcher.':'Ingen challenges endnu. Tilføj dem under “Bag kulisserne”.'}</span>`;
+  renderGo();
+}
+function renderGo(){
+  const p=S.players.find(x=>x.id===S.pid),c=S.chals.find(x=>x.id===S.cid),g=$('go');
+  g.disabled=!(p&&c&&S.db&&S.canWrite);
+  g.textContent=p&&c?`Registrér: ${p.name} · +${c.pts} point`:'Vælg en person og en challenge';
+}
+function renderFeed(){
+  let list=[...S.entries].sort((a,b)=>(b.at||0)-(a.at||0));
+  if(S.focus)list=list.filter(e=>e.pid===S.focus);
+  const shown=list.slice(0,S.show);
+  $('feed').innerHTML=(S.focus?`<li class="empty" style="padding:12px">Viser kun ${esc(pname(S.focus))}s episoder. <button class="x" type="button" data-clear="1">Vis alle</button></li>`:'')+
+   (shown.length?shown.map(e=>`<li class="ep">${pav(e.pid,40)}<div class="tc">${esc(pname(e.pid))} klarer “${esc(e.title)}”</div><div class="p">+${esc(e.pts)}</div><div class="t" style="grid-column:2">${when(e.at)}</div>${S.canWrite&&S.db?`<button class="x" type="button" data-del="${esc(e.id)}">Fortryd</button>`:'<span></span>'}${e.note?`<div class="n">“${esc(e.note)}”</div>`:''}</li>`).join(''):`<li class="empty"><span class="tc">Intet at se her. Endnu.</span>Den første episode venter på at blive skrevet.</li>`);
+  $('more').hidden=list.length<=S.show;
+}
+function renderAdmin(){
+  const w=S.canWrite&&S.db;
+  $('plist').innerHTML=[...S.players].sort((a,b)=>a.name.localeCompare(b.name,'da')).map(p=>`<li><span style="display:flex;align-items:center;gap:10px">${avatar(p.av,p.id,40)}${esc(p.name)}</span>${w?`<span style="display:flex;gap:6px"><button class="x" type="button" data-ed="${esc(p.id)}">Avatar</button><button class="x" type="button" data-dp="${esc(p.id)}">Fjern</button></span>`:''}</li>`).join('')||'<li><span class="hint">Ingen endnu.</span></li>';
+  $('cedit').innerHTML=[...S.chals].sort((a,b)=>(a.title||'').localeCompare(b.title||'','da')).map(c=>`<li><span>${esc(c.title)}</span>${w?`<span style="display:flex;gap:6px;align-items:center;flex:none"><input type="number" inputmode="numeric" class="cp" data-cp="${esc(c.id)}" value="${+c.pts||0}" aria-label="Point for ${esc(c.title)}" style="width:72px;min-height:40px;padding:4px 8px;background:#000;border:1px solid var(--line);border-radius:6px;text-align:right"> p<button class="x" type="button" data-dc="${esc(c.id)}">Fjern</button></span>`:`<b>${esc(c.pts)} p</b>`}</li>`).join('')||'<li><span class="hint">Ingen endnu.</span></li>';
+  for(const f of ['padd','cadd'])$(f).hidden=!w;$('bulk').hidden=!w;$('bulkgo').hidden=!w;
+}
+const all=()=>{renderBoard();renderChips();renderChals();renderFeed();renderAdmin()};
+all();
+
+function showCard(t,p,pid){$('cardav').innerHTML=pid?pav(pid,140):'';$('cardt').textContent=t;$('cardp').textContent=p;const c=$('card');c.classList.add('on');clearTimeout(showCard.h);showCard.h=setTimeout(()=>c.classList.remove('on'),2600)}
+$('card').addEventListener('click',()=>$('card').classList.remove('on'));
+
+const fail=e=>{const c=e&&e.code;if(c==='permission-denied'){S.canWrite=false;setRO();all();toast('Indtast gruppekoden for at registrere.')}else if(c==='resource-exhausted')toast('Gratis-kvoten er brugt for i dag. Prøv igen i morgen.');else toast('Det lykkedes ikke. Prøv igen om et øjeblik.')};
+function setRO(){const ro=!S.canWrite||!S.db;$('regbody').hidden=ro;$('romsg').hidden=!ro;$('codeform').hidden=!(ro&&S.db);$('romsg').textContent=S.db?'Alle kan følge med. For at registrere point skal du taste gruppekoden én gang på denne telefon.':'Forbinder til tavlen …'}
+
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest('button,[data-p]');if(!t)return;
+  if(t.classList.contains('chip')){S.pid=t.dataset.id;renderChips();renderGo();return}
+  if(t.classList.contains('ch')){S.cid=t.dataset.id;renderChals();return}
+  if(t.dataset.p){openSheet(t.dataset.p);return}
+  if(t.dataset.shclose){closeSheet();return}
+  if(t.dataset.shfeed){const id=t.dataset.shfeed;closeSheet();S.focus=id;S.show=15;renderFeed();document.querySelector('.feed').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.dataset.clear){S.focus=null;renderFeed();return}
+  if(!S.db)return;
+  try{
+    if(t.dataset.del){const e=S.entries.find(x=>x.id===t.dataset.del);if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Sikker?';setTimeout(()=>{if(t.isConnected){t.dataset.sure='';t.textContent='Fortryd'}},3000);return}
+      await S.db.doc('entries/'+t.dataset.del).delete();toast(`Episoden er klippet ud${e?`: ${e.title}`:''}.`)}
+    if(t.dataset.ed){openEditor(t.dataset.ed);return}
+    if(t.dataset.save){const a={};for(const k in OPT)a[k]=pick({[k]:$('ed-'+k).value},k);t.disabled=true;await S.db.doc('players/'+t.dataset.save).update({av:a});$('editor').hidden=true;toast('Avatar gemt.');return}
+    if(t.dataset.cancel){$('editor').hidden=true;return}
+    if(t.dataset.dp){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Sikker?';return}await S.db.doc('players/'+t.dataset.dp).delete();if(S.pid===t.dataset.dp)S.pid=null}
+    if(t.dataset.dc){await S.db.doc('challenges/'+t.dataset.dc).delete();if(S.cid===t.dataset.dc)S.cid=null}
+  }catch(e){fail(e)}
+});
+function openEditor(id){
+  const p=S.players.find(x=>x.id===id);if(!p)return;const e=$('editor'),LB={hair:'Hår',hc:'Hårfarve',beard:'Skæg',skin:'Hudfarve',shirt:'Trøje',extra:'Tilbehør',hat:'Hovedbeklædning',glasses:'Briller',print:'Tryk på trøjen',ear:'Øreringe'};
+  e.innerHTML=`<div id="edprev">${avatar(p.av,p.id,140)}</div><div><b>${esc(p.name)}</b><div class="f" style="margin-top:10px">${Object.keys(OPT).map(k=>`<label>${LB[k]}<select id="ed-${k}">${Object.entries(OPT[k]).map(([v,l])=>`<option value="${v}"${pick(p.av,k)===v?' selected':''}>${Array.isArray(l)?l[0]:l}</option>`).join('')}</select></label>`).join('')}</div><div class="inl" style="margin-top:12px"><button class="btn" type="button" data-save="${esc(p.id)}">Gem avatar</button><button class="x" type="button" data-cancel="1">Annullér</button></div></div>`;
+  e.hidden=false;e.oninput=()=>{const a={};for(const k in OPT)a[k]=$('ed-'+k).value;$('edprev').innerHTML=avatar(a,p.id,140)};e.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('cedit').addEventListener('change',async ev=>{const i=ev.target.closest('[data-cp]');if(!i||!S.db)return;const v=parseInt(i.value,10);if(isNaN(v))return;try{await S.db.doc('challenges/'+i.dataset.cp).update({pts:v});toast('Point opdateret.')}catch(e){fail(e)}});
+function openSheet(id){S.sheet=id;renderSheet();$('sheet').classList.add('on');setTimeout(()=>$('sheet').querySelector('.shx')?.focus(),50)}
+function closeSheet(){S.sheet=null;$('sheet').classList.remove('on')}
+function renderSheet(){
+  const id=S.sheet;if(!id)return;const p=S.players.find(x=>x.id===id);if(!p){closeSheet();return}
+  const mine=S.entries.filter(e=>e.pid===id).sort((a,b)=>(b.at||0)-(a.at||0));
+  const tot=mine.reduce((a,e)=>a+(+e.pts||0),0);
+  const g={};for(const e of mine){const k=e.cid||e.title;(g[k]=g[k]||{title:e.title,n:0,pts:0,last:0}).n++;g[k].pts+=+e.pts||0;g[k].last=Math.max(g[k].last,e.at||0)}
+  const groups=Object.values(g).sort((a,b)=>b.pts-a.pts||b.last-a.last);
+  const doneIds=new Set(mine.map(e=>e.cid));const todo=S.chals.filter(c=>!doneIds.has(c.id)).sort((a,b)=>(b.pts||0)-(a.pts||0));
+  $('shin').innerHTML=`<div class="sh-top">${avatar(p.av,p.id,88)}<div><h3 id="shname">${esc(p.name)}</h3><p>${tot} point · ${mine.length} ${mine.length===1?'registrering':'registreringer'}</p></div><button class="shx" type="button" data-shclose="1" aria-label="Luk">×</button></div>
+  <div class="sh-h">Klarede challenges</div>
+  ${groups.length?`<ul class="done">${groups.map(x=>`<li><span>${esc(x.title)}${x.n>1?` <span style="color:var(--gold)">×${x.n}</span>`:''}</span><b>+${x.pts}</b><small>Senest ${when(x.last)}</small></li>`).join('')}</ul>`:'<p class="hint">Intet registreret endnu.</p>'}
+  ${todo.length?`<div class="sh-h">Mangler stadig (${todo.length})</div><div class="todo">${todo.map(c=>`<span>${esc(c.title)} · ${esc(c.pts)} p</span>`).join('')}</div>`:(S.chals.length?'<div class="sh-h">Alle challenges er klaret. Imponerende.</div>':'')}
+  ${mine.length?`<button class="more" type="button" data-shfeed="${esc(p.id)}">Se alle episoder med noter</button>`:''}`;
+}
+$('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.sheet)closeSheet();const t=ev.target.closest?.('.pod[data-p]');if(t&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();openSheet(t.dataset.p)}});
+$('q').addEventListener('input',renderChals);
+$('more').addEventListener('click',()=>{S.show+=20;renderFeed()});
+
+$('go').addEventListener('click',async()=>{
+  const p=S.players.find(x=>x.id===S.pid),c=S.chals.find(x=>x.id===S.cid);if(!p||!c||!S.db)return;
+  const g=$('go');g.disabled=true;g.textContent='Registrerer …';
+  try{await S.db.collection('entries').add({pid:p.id,cid:c.id,title:String(c.title),pts:+c.pts||0,note:$('note').value.trim().slice(0,140),at:Date.now()});
+    showCard(`${p.name} klarer “${c.title}”`,`+${c.pts} point`,p.id);$('note').value='';S.cid=null;renderChals();
+  }catch(e){fail(e)}finally{renderGo()}
+});
+$('padd').addEventListener('submit',async ev=>{ev.preventDefault();const n=$('pname').value.trim();if(!n||!S.db)return;
+  if(S.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){toast(`${n} er allerede med.`);return}
+  const k=o=>{const a=Object.keys(OPT[o]);return a[Math.floor(Math.random()*a.length)]};
+  try{await S.db.collection('players').add({name:n.slice(0,30),at:Date.now(),av:{...DEF,hair:k('hair'),hc:k('hc'),beard:k('beard'),shirt:k('shirt')}});$('pname').value=''}catch(e){fail(e)}});
+$('cadd').addEventListener('submit',async ev=>{ev.preventDefault();const t=$('ctitle').value.trim(),p=parseInt($('cpts').value,10);if(!t||isNaN(p)||!S.db)return;
+  try{await S.db.collection('challenges').add({title:t.slice(0,80),pts:p,at:Date.now()});$('ctitle').value='';$('cpts').value=''}catch(e){fail(e)}});
+$('bulkgo').addEventListener('click',async()=>{
+  const lines=$('bulk').value.split('\n').map(l=>l.trim()).filter(Boolean);const ok=[],bad=[];
+  for(const l of lines){const m=l.match(/^(.*?)[;\t|]\s*(-?\d+)\s*(p|point|pts)?\.?$/i);if(m&&m[1].trim())ok.push({title:m[1].trim().slice(0,80),pts:+m[2]});else bad.push(l)}
+  if(!ok.length){toast('Fandt ingen linjer i formatet “Challenge ; point”.');return}
+  const b=$('bulkgo');b.disabled=true;let n=0;
+  try{for(const c of ok){await S.db.collection('challenges').add({...c,at:Date.now()+n});n++;b.textContent=`Importerer ${n}/${ok.length} …`}
+    $('bulk').value=bad.join('\n');toast(`${n} challenges importeret.${bad.length?` ${bad.length} linjer kunne ikke læses og står tilbage.`:''}`)}
+  catch(e){fail(e)}finally{b.disabled=false;b.textContent='Importér liste'}
+});
+
+/* ---- Firebase ---- */
+const firebaseConfig = {
+  apiKey: "AIzaSyAIwfUHMfZ0NQ6on29l_yoHEZ9J69g_jMg",
+  authDomain: "kielchrtrip.firebaseapp.com",
+  projectId: "kielchrtrip",
+  storageBucket: "kielchrtrip.firebasestorage.app",
+  messagingSenderId: "797715733072",
+  appId: "1:797715733072:web:7db033227982f111404f55"
+};
+const SEED = {"players": [{"id": "kristian", "name": "Kristian", "av": {"beard": "short", "extra": "amber", "glasses": "no", "hair": "thin", "hat": "none", "hc": "rod", "shirt": "rod", "skin": "lys"}, "at": 1796667900000}, {"id": "emir", "name": "Emir", "av": {"beard": "full", "ear": "none", "extra": "beer", "glasses": "no", "hair": "wavy", "hat": "santa", "hc": "sort", "print": "none", "shirt": "gron", "skin": "lysm"}, "at": 1796668000000}, {"id": "line", "name": "Line", "av": {"beard": "none", "extra": "glogg", "glasses": "no", "hair": "bun", "hat": "none", "hc": "blond", "print": "kettlebell", "shirt": "creme", "skin": "lys"}, "at": 1796668100000}, {"id": "mariama", "name": "Mariama", "av": {"beard": "none", "extra": "none", "glasses": "no", "hair": "braids", "hat": "none", "hc": "sort", "print": "cross", "shirt": "farve", "skin": "mork"}, "at": 1796668200000}, {"id": "tine", "name": "Tine", "av": {"beard": "none", "ear": "gold", "extra": "pearls", "glasses": "no", "hair": "xlongwavy", "hat": "wreath", "hc": "blond", "print": "none", "shirt": "sort", "skin": "lys"}, "at": 1796668400000}, {"id": "selma", "name": "Selma", "av": {"beard": "none", "ear": "none", "extra": "whiteglogg", "glasses": "no", "hair": "longstraight", "hat": "none", "hc": "mellembrun", "print": "bee", "shirt": "sort", "skin": "lys"}, "at": 1796668500000}, {"id": "eddie", "name": "Eddie", "av": {"beard": "none", "ear": "none", "extra": "pacifier", "glasses": "no", "hair": "baby", "hat": "beanie", "hc": "morkbrun", "print": "none", "shirt": "rod", "skin": "lys"}, "at": 1796668600000}], "challenges": [{"id": "c01", "title": "Drik en øl", "pts": 5, "at": 1796669001}, {"id": "c02", "title": "Drik et shot", "pts": 5, "at": 1796669002}, {"id": "c03", "title": "Drik et pæreshot", "pts": 10, "at": 1796669003}, {"id": "c04", "title": "Drik en gløgg", "pts": 5, "at": 1796669004}, {"id": "c05", "title": "Drik en æggelikør", "pts": 10, "at": 1796669005}, {"id": "c06", "title": "Gå op på scenen", "pts": 20, "at": 1796669006}, {"id": "c07", "title": "Snak med en tysker", "pts": 10, "at": 1796669007}, {"id": "c08", "title": "Drik med en fremmed", "pts": 10, "at": 1796669008}, {"id": "c09", "title": "Tag et billede med en fremmed", "pts": 10, "at": 1796669009}, {"id": "c10", "title": "Sæt ild i dansegulvet", "pts": 20, "at": 1796669010}, {"id": "c11", "title": "Hold en tale", "pts": 15, "at": 1796669011}, {"id": "c12", "title": "Stjæl et stykke inventar", "pts": 20, "at": 1796669012}, {"id": "c13", "title": "Spis en hel kandiseret frugt", "pts": 10, "at": 1796669013}, {"id": "c14", "title": "Prut om prisen", "pts": 15, "at": 1796669014}, {"id": "c15", "title": "Køb en sjov hat, og gå med den", "pts": 15, "at": 1796669015}, {"id": "c16", "title": "Hjælp en anden turist", "pts": 15, "at": 1796669016}, {"id": "c17", "title": "Lav en fælles skål (med flere end os)", "pts": 20, "at": 1796669017}, {"id": "c18", "title": "Køb en genstand med et dyr på", "pts": 10, "at": 1796669018}, {"id": "c19", "title": "Spis en fisk", "pts": 10, "at": 1796669019}, {"id": "c20", "title": "Drik tequila før kl. 16", "pts": 15, "at": 1796669020}, {"id": "c21", "title": "Overrask alle med en specialitet", "pts": 20, "at": 1796669021}]};
+const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
+(async()=>{
+  if(!firebaseConfig){$('status').textContent='Tavlen mangler sin Firebase-opsætning.';setRO();return}
+  let A,F,fs,auth;
+  try{
+    const [{initializeApp},au,fi]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    A=au;F=fi;const app=initializeApp(firebaseConfig);fs=F.getFirestore(app);auth=A.getAuth(app);
+  }catch(e){$('status').textContent='Kunne ikke hente Firebase. Tjek forbindelsen og genindlæs.';return}
+  const wrap=snap=>({docs:snap.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:snap.metadata});
+  const db={collection:c=>({onSnapshot:(n,e)=>F.onSnapshot(F.collection(fs,c),x=>n(wrap(x)),e),add:d=>F.addDoc(F.collection(fs,c),d)}),
+            doc:p=>({update:d=>F.updateDoc(F.doc(fs,p),d),delete:()=>F.deleteDoc(F.doc(fs,p))})};
+  S.db=db;S.canWrite=false;
+  let uid=null;
+  const checkMember=async()=>{try{const m=await F.getDoc(F.doc(fs,'members/'+uid));S.canWrite=m.exists()}catch{S.canWrite=false}setRO();all()};
+  try{const cred=await A.signInAnonymously(auth);uid=cred.user.uid;await checkMember()}catch(e){setRO();$('romsg').textContent='Login til tavlen fejlede. Er “Anonymous” slået til under Authentication i Firebase?';}
+  $('codeform').addEventListener('submit',async ev=>{ev.preventDefault();if(!uid)return;const code=$('codein').value.trim();
+    try{await F.setDoc(F.doc(fs,'members/'+uid),{code,at:Date.now()});$('codein').value='';await checkMember();toast('Velkommen i banden. Du kan nu registrere.');maybeSeed()}
+    catch(e){toast('Forkert gruppekode.')}});
+  async function maybeSeed(){
+    if(!S.canWrite||S.seeding||!S.loaded)return;if(S.players.length||S.chals.length)return;S.seeding=true;
+    try{const b=F.writeBatch(fs);for(const p of SEED.players)b.set(F.doc(fs,'players/'+p.id),{name:p.name,av:p.av,at:p.at});for(const c of SEED.challenges)b.set(F.doc(fs,'challenges/'+c.id),{title:c.title,pts:c.pts,at:c.at});await b.commit();toast('Deltagere og challenges er lagt ind.')}catch(e){fail(e)}
+  }
+  let got=0,seen=new Set();const timer=setTimeout(()=>{$('status').textContent=got?'Stillingen er måske ikke helt opdateret.':'Kan ikke nå tavlen lige nu. Den prøver igen af sig selv.'},10000);
+  const done=(k,snap)=>{if(!snap.metadata.fromCache){seen.add(k);if(seen.size>=3){clearTimeout(timer);$('status').textContent='';S.loaded=true;maybeSeed()}}};
+  const err=()=>{clearTimeout(timer);$('status').textContent='Forbindelsen til tavlen blev afbrudt. Genindlæs siden.'};
+  const map=s=>sorted(s.docs.map(d=>({id:d.id,...d.data()})));
+  db.collection('players').onSnapshot(s=>{S.players=map(s).filter(p=>p.name);done('p',s);all()},err);
+  db.collection('challenges').onSnapshot(s=>{S.chals=map(s).filter(c=>c.title);done('c',s);renderChals();renderAdmin()},err);
+  db.collection('entries').onSnapshot(s=>{S.entries=map(s);done('e',s);renderBoard();renderFeed();renderSheet()},err);
+})();
+}
+</script>
+</body>
+</html>
