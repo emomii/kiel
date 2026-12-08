@@ -88,6 +88,9 @@ button{cursor:pointer}[hidden]{display:none!important}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:5px 16px 5px 6px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
 .chip[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink);font-weight:700}
+.sorts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sorts button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.sorts button[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink);font-weight:700}
 .search{width:100%;min-height:44px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:6px}
 .clist{display:grid;gap:6px;max-height:340px;overflow:auto;margin-top:8px;padding-right:2px}
 .ch{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;padding:10px 14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:6px}
@@ -108,6 +111,7 @@ button{cursor:pointer}[hidden]{display:none!important}
     <div class="chips" id="pchips"></div>
     <span class="lbl">Hvilken challenge?</span>
     <input class="search" id="q" type="search" placeholder="Søg i challenges …" autocomplete="off">
+    <div class="sorts" id="sorts" role="group" aria-label="Sortér challenges"><button type="button" data-sort="asc">Lavest først</button><button type="button" data-sort="desc">Højest først</button><button type="button" data-sort="az">A–Å</button></div>
     <div class="clist" id="clist"></div>
     <span class="lbl">Vidneudsagn (valgfrit)</span>
     <input class="note" id="note" maxlength="140" placeholder="Fx “Klaus så det hele og kan bekræfte”">
@@ -207,7 +211,7 @@ footer{padding:40px 0 60px;color:var(--mute);font-size:14px;text-align:center}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={isAdmin:false,uid:null,players:[],chals:[],entries:[],pid:null,cid:null,canWrite:true,show:15,focus:null,db:null};
+const S={sort:(()=>{try{return localStorage.getItem('kiel-sort')||'asc'}catch{return 'asc'}})(),isAdmin:false,uid:null,players:[],chals:[],entries:[],pid:null,cid:null,canWrite:true,show:15,focus:null,db:null};
 
 
 
@@ -350,9 +354,12 @@ function renderBoard(){
 function renderChips(){
   $('pchips').innerHTML=S.players.length?[...S.players].sort((a,b)=>a.name.localeCompare(b.name,'da')).map(p=>`<button class="chip" type="button" data-id="${esc(p.id)}" aria-pressed="${p.id===S.pid}">${avatar(p.av,p.id,32)}${esc(p.name)}</button>`).join(''):`<span class="hint">Ingen deltagere endnu.</span>`;
 }
+function sortChals(a){const az=(x,y)=>(x.title||'').localeCompare(y.title||'','da'),m=S.sort;
+  return [...a].sort(m==='az'?az:m==='desc'?(x,y)=>(+y.pts||0)-(+x.pts||0)||az(x,y):(x,y)=>(+x.pts||0)-(+y.pts||0)||az(x,y))}
 function renderChals(){
+  for(const b of document.querySelectorAll('#sorts button'))b.setAttribute('aria-pressed',b.dataset.sort===S.sort);
   const q=$('q').value.trim().toLowerCase();
-  const list=[...S.chals].sort((a,b)=>(a.title||'').localeCompare(b.title||'','da')).filter(c=>!q||(c.title||'').toLowerCase().includes(q));
+  const list=sortChals(S.chals).filter(c=>!q||(c.title||'').toLowerCase().includes(q));
   $('clist').innerHTML=list.length?list.map(c=>`<button class="ch" type="button" data-id="${esc(c.id)}" aria-pressed="${c.id===S.cid}"><span>${esc(c.title)}</span><b>${esc(c.pts)} p</b></button>`).join(''):`<span class="hint">${S.chals.length?'Ingen challenges matcher.':'Ingen challenges endnu. Tilføj dem under “Bag kulisserne”.'}</span>`;
   renderGo();
 }
@@ -372,7 +379,7 @@ function renderFeed(){
 function renderAdmin(){
   const w=S.isAdmin&&S.db;$('adminform').hidden=!S.db||S.isAdmin||!S.uid;$('adminnote').hidden=S.isAdmin;
   $('plist').innerHTML=[...S.players].sort((a,b)=>a.name.localeCompare(b.name,'da')).map(p=>`<li><span style="display:flex;align-items:center;gap:10px">${avatar(p.av,p.id,40)}${esc(p.name)}</span>${w?`<span style="display:flex;gap:6px"><button class="x" type="button" data-ed="${esc(p.id)}">Avatar</button><button class="x" type="button" data-dp="${esc(p.id)}">Fjern</button></span>`:''}</li>`).join('')||'<li><span class="hint">Ingen endnu.</span></li>';
-  $('cedit').innerHTML=[...S.chals].sort((a,b)=>(a.title||'').localeCompare(b.title||'','da')).map(c=>`<li><span>${esc(c.title)}</span>${w?`<span style="display:flex;gap:6px;align-items:center;flex:none"><input type="number" inputmode="numeric" class="cp" data-cp="${esc(c.id)}" value="${+c.pts||0}" aria-label="Point for ${esc(c.title)}" style="width:72px;min-height:40px;padding:4px 8px;background:#000;border:1px solid var(--line);border-radius:6px;text-align:right"> p<button class="x" type="button" data-dc="${esc(c.id)}">Fjern</button></span>`:`<b>${esc(c.pts)} p</b>`}</li>`).join('')||'<li><span class="hint">Ingen endnu.</span></li>';
+  $('cedit').innerHTML=sortChals(S.chals).map(c=>`<li><span>${esc(c.title)}</span>${w?`<span style="display:flex;gap:6px;align-items:center;flex:none"><input type="number" inputmode="numeric" class="cp" data-cp="${esc(c.id)}" value="${+c.pts||0}" aria-label="Point for ${esc(c.title)}" style="width:72px;min-height:40px;padding:4px 8px;background:#000;border:1px solid var(--line);border-radius:6px;text-align:right"> p<button class="x" type="button" data-dc="${esc(c.id)}">Fjern</button></span>`:`<b>${esc(c.pts)} p</b>`}</li>`).join('')||'<li><span class="hint">Ingen endnu.</span></li>';
   const m=(S.canWrite||S.isAdmin)&&S.db;$('padd').hidden=!w;$('cadd').hidden=!m;$('bulk').hidden=!m;$('bulkgo').hidden=!m;$('bulkhint').hidden=!m;
 }
 const all=()=>{renderBar();renderBoard();renderChips();renderChals();renderFeed();renderAdmin()};
@@ -427,6 +434,7 @@ function renderSheet(){
 $('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.sheet)closeSheet();const t=ev.target.closest?.('.pod[data-p]');if(t&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();openSheet(t.dataset.p)}});
 $('q').addEventListener('input',renderChals);
+$('sorts').addEventListener('click',ev=>{const b=ev.target.closest('[data-sort]');if(!b)return;S.sort=b.dataset.sort;try{localStorage.setItem('kiel-sort',S.sort)}catch{}renderChals();renderAdmin()});
 $('more').addEventListener('click',()=>{S.show+=20;renderFeed()});
 
 $('go').addEventListener('click',async()=>{
