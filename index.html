@@ -28,8 +28,8 @@ button{cursor:pointer}[hidden]{display:none!important}
 <body>
 
 <style>
-.hero{position:relative;min-height:min(78vh,620px);padding:96px 0 0;display:grid;place-items:center;text-align:center;overflow:hidden;border-bottom:1px solid var(--line)}
-.lights{position:absolute;top:0;left:0;width:100%;height:90px}
+.hero{position:relative;padding:0 0 34px;text-align:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.barscene{display:block;width:100%;height:auto;margin:0 auto 26px}
 .snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 30%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 10%,#fff8 50%,transparent 51%),radial-gradient(2.5px 2.5px at 45% 60%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 75%,#fff7 50%,transparent 51%),radial-gradient(2px 2px at 10% 85%,#fff5 50%,transparent 51%);background-size:300px 300px;animation:fall 14s linear infinite}
 @keyframes fall{to{background-position:60px 300px,-40px 300px,30px 300px,-20px 300px,50px 300px}}
 .hero h1{font-size:clamp(40px,9vw,84px);line-height:1.02;margin:0;padding:0 12px;text-wrap:balance}
@@ -50,7 +50,7 @@ button{cursor:pointer}[hidden]{display:none!important}
 .status{margin-top:14px;font-size:14px;color:var(--gold);min-height:1.5em}
 </style>
 <header class="hero">
-  <svg class="lights" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true" id="lights"></svg>
+  <svg class="barscene" id="bar" viewBox="0 0 1000 460" role="img" aria-label="Banden står bag baren"></svg>
   <div class="snow"></div>
   <div>
     <h1 class="tc">Banden tager<br>til Kiel</h1>
@@ -209,12 +209,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S={isAdmin:false,uid:null,players:[],chals:[],entries:[],pid:null,cid:null,canWrite:true,show:15,focus:null,db:null};
 
-/* string lights */
-(()=>{const cols=['#e23b3b','#2f9e5b','#f4c04e','#f6f3ea'];let d='M0 8 ',b='';
-for(let i=0;i<=10;i++){const x=i*100;d+=`Q${x+50} 60 ${x+100} 8 `}
-for(let i=0;i<40;i++){const x=12+i*25,t=((x%100)/100),y=8+4*52*t*(1-t);const c=cols[i%4];
-b+=`<rect x="${x-1.5}" y="${y}" width="3" height="5" fill="#555"/><ellipse cx="${x}" cy="${y+12}" rx="5" ry="8" fill="${c}"/><ellipse cx="${x}" cy="${y+12}" rx="14" ry="16" fill="${c}" opacity=".18"/>`}
-$('lights').innerHTML=`<path d="${d}" stroke="#333" stroke-width="2" fill="none"/>`+b})();
+
 
 /* avatars: every value is looked up in these tables, never inserted raw */
 const OPT={
@@ -231,13 +226,13 @@ const OPT={
 const DEF={hair:'short',hc:'brun',beard:'none',skin:'lys',shirt:'rod',extra:'none',hat:'none',glasses:'no',print:'none',ear:'none'};
 const pick=(a,k)=>a&&Object.hasOwn(OPT[k],a[k])?a[k]:DEF[k];
 const col=(k,v)=>OPT[k][v][1];
-function avatar(a,seed,px){
+function avatar(a,seed,px,bare){
   const g=k=>pick(a,k),H=col('hc',g('hc')),SK=col('skin',g('skin')),SH=col('shirt',g('shirt'));
   let h=0;for(const c of String(seed||''))h=(h*31+c.charCodeAt(0))>>>0;
   const bg=['#3a1414','#123524','#3b2e0e','#1d2440','#2b1736'][h%5];
-  let s=`<circle cx="50" cy="50" r="50" fill="${bg}"/>`;
+  let s=bare?'':`<circle cx="50" cy="50" r="50" fill="${bg}"/>`;
   s+=`<path d="M14 104 Q16 78 50 75 Q84 78 86 104Z" fill="${SH}"/>`;
-  if(g('shirt')==='farve')s+=`<path d="M14 86 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5" stroke="#f4c04e" stroke-width="3" fill="none"/><path d="M14 94 h72" stroke="#2fbf9b" stroke-width="3.5" stroke-dasharray="5 4"/>`+[22,34,46,58,70,80].map((x,i)=>`<circle cx="${x}" cy="100" r="2.6" fill="${['#e23b3b','#f4c04e','#2fbf9b','#ff7ab8','#5ab0ff','#f4c04e'][i]}"/>`).join('');
+  if(g('shirt')==='farve')s+=`<clipPath id="sh${px}${h}"><path d="M14 104 Q16 78 50 75 Q84 78 86 104Z"/></clipPath><g clip-path="url(#sh${px}${h})">`+`<path d="M14 86 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5" stroke="#f4c04e" stroke-width="3" fill="none"/><path d="M14 94 h72" stroke="#2fbf9b" stroke-width="3.5" stroke-dasharray="5 4"/>`+[22,34,46,58,70,80].map((x,i)=>`<circle cx="${x}" cy="100" r="2.6" fill="${['#e23b3b','#f4c04e','#2fbf9b','#ff7ab8','#5ab0ff','#f4c04e'][i]}"/>`).join('')+'</g>';
   if(g('shirt')==='rod'||g('shirt')==='gron')s+=`<path d="M22 92 h56" stroke="#f6f3ea" stroke-width="3" stroke-dasharray="4 4"/>`;
   {const pc=g('shirt')==='creme'?'#2a2a2a':'#f6f3ea',pr=g('print');
   if(pr==='kettlebell')s+=`<path d="M39 88 Q39 81 44 81 Q49 81 49 88" stroke="${pc}" stroke-width="2.6" fill="none"/><circle cx="44" cy="93" r="6.5" fill="${pc}"/>`;
@@ -295,7 +290,34 @@ function avatar(a,seed,px){
     for(const i of [2,5,8,11]){const t=Math.PI*(1.08+0.84*i/12);w+=`<circle cx="${(50+23*Math.cos(t)).toFixed(1)}" cy="${(40+18*Math.sin(t)-1).toFixed(1)}" r="2.1" fill="#e23b3b"/>`}
     w+=[0,72,144,216,288].map(d=>`<circle cx="${(33+3.2*Math.cos(d*Math.PI/180)).toFixed(1)}" cy="${(30+3.2*Math.sin(d*Math.PI/180)).toFixed(1)}" r="2.8" fill="#ffd1e0"/>`).join('')+`<circle cx="33" cy="30" r="2" fill="#f4c04e"/>`;s+=w}
   if(ht==='beanie')s+=`<path d="M28 38 Q28 15 50 15 Q72 15 72 38Z" fill="#1f6b40"/><rect x="27" y="32" width="46" height="8" rx="3" fill="#174f30"/><circle cx="50" cy="14" r="5" fill="#f6f3ea"/>`;
+  if(bare)return s;
   return `<svg class="av" viewBox="0 0 100 100" width="${px}" height="${px}" aria-hidden="true"><clipPath id="c${px}${h}"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#c${px}${h})">${s}</g></svg>`;
+}
+/* bar scene: backdrop and counter are fixed, the gang follows S.players */
+const BW=1000,BH=460,TOP=360;
+const BACK=(()=>{let g=`<defs><linearGradient id="bwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f0a"/><stop offset="1" stop-color="#2a1810"/></linearGradient><linearGradient id="btop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#5a3519"/></linearGradient><linearGradient id="bfront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2212"/><stop offset="1" stop-color="#1c0f07"/></linearGradient><radialGradient id="bglow" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#f4c04e" stop-opacity=".22"/><stop offset="1" stop-color="#f4c04e" stop-opacity="0"/></radialGradient></defs><rect width="${BW}" height="${BH}" fill="url(#bwall)"/>`;
+  for(let x=0;x<BW;x+=62)g+=`<path d="M${x} 0 V${BH}" stroke="#000" stroke-opacity=".35" stroke-width="2"/>`;
+  const bc=['#2f6b3a','#7a3b17','#a8c4c9','#5a2030','#c9a227','#244a6b','#8f6a3a'];
+  for(const [y,sd] of [[96,1],[170,3]]){g+=`<rect x="40" y="${y+48}" width="${BW-80}" height="8" fill="#5a3519"/><rect x="40" y="${y+56}" width="${BW-80}" height="4" fill="#0006"/>`;
+    for(let i=0,x=56;x<BW-60;i++){const c=bc[(i*sd+i)%bc.length],hh=30+((i*7+sd*3)%16),w=12+((i*5)%5);g+=`<rect x="${x}" y="${y+48-hh}" width="${w}" height="${hh}" rx="3" fill="${c}"/><rect x="${x+w/2-2.5}" y="${y+36-hh}" width="5" height="13" fill="${c}"/><rect x="${x+2}" y="${y+56-hh}" width="${w-4}" height="10" fill="#f6f3ea" opacity=".7"/><rect x="${x+2}" y="${y+50-hh}" width="2" height="${hh-6}" fill="#fff" opacity=".18"/>`;x+=w+9+((i*3)%7)}}
+  g+=`<g transform="translate(${BW/2} 66)"><rect x="-92" y="-22" width="184" height="40" rx="8" fill="#0008" stroke="#e23b3b" stroke-width="2.5"/><rect x="-92" y="-22" width="184" height="40" rx="8" fill="none" stroke="#e23b3b" stroke-opacity=".35" stroke-width="9"/><text x="0" y="8" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="24" fill="#ffd6d6">Kneipe Kiel</text></g>`;
+  for(const x of [110,BW-110]){g+=`<circle cx="${x}" cy="66" r="22" fill="none" stroke="#1f6b40" stroke-width="12"/><circle cx="${x}" cy="66" r="22" fill="none" stroke="#2f8a4f" stroke-width="5" stroke-dasharray="3 6"/><path d="M${x-8} 88 l8 -6 l8 6 l-3 12 l-5 -6 l-5 6z" fill="#e23b3b"/>`;for(let k=0;k<6;k++){const t=k*Math.PI/3;g+=`<circle cx="${(x+22*Math.cos(t)).toFixed(1)}" cy="${(66+22*Math.sin(t)).toFixed(1)}" r="3" fill="#e23b3b"/>`}}
+  g+=`<rect width="${BW}" height="${BH}" fill="url(#bglow)"/>`;
+  const lc=['#e23b3b','#2f9e5b','#f4c04e','#f6f3ea'];g+=`<path d="M0 6 Q125 40 250 6 Q375 40 500 6 Q625 40 750 6 Q875 40 1000 6" stroke="#333" stroke-width="2" fill="none"/>`;
+  for(let i=0;i<40;i++){const x=12+i*25,t=(x%250)/250,y=6+4*34*t*(1-t);g+=`<ellipse cx="${x}" cy="${y+9}" rx="4" ry="6.5" fill="${lc[i%4]}"/><ellipse cx="${x}" cy="${y+9}" rx="11" ry="12" fill="${lc[i%4]}" opacity=".18"/>`}
+  return g})();
+const FRONT=(()=>{let g=`<rect x="0" y="${TOP}" width="${BW}" height="${BH-TOP}" fill="url(#bfront)"/>`;
+  for(let x=30;x<BW;x+=140)g+=`<rect x="${x}" y="${TOP+30}" width="110" height="${BH-TOP-40}" rx="4" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="3"/>`;
+  g+=`<rect x="0" y="${TOP-4}" width="${BW}" height="26" rx="3" fill="url(#btop)"/><rect x="0" y="${TOP-4}" width="${BW}" height="3" fill="#c88a55" opacity=".7"/><rect x="0" y="${TOP+22}" width="${BW}" height="6" fill="#000" opacity=".45"/><rect x="0" y="${BH-26}" width="${BW}" height="6" rx="3" fill="#c9a227"/>`;
+  return g})();
+function renderBar(){
+  const el=$('bar');if(!el)return;const ps=S.players,n=Math.max(ps.length,1),span=BW-140,slot=span/n,sc=Math.min(1.55,slot/72);
+  let g='';
+  ps.forEach((p,i)=>{const cx=70+slot*(i+.5),baby=pick(p.av,'hair')==='baby',k=baby?sc*.61:sc,y=baby?TOP-94*k/.95*.95:TOP-138*k/1.55;
+    g+=`<g transform="translate(${(cx-50*k).toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})">${avatar(p.av,p.id,'b',true)}</g>`});
+  let taps='';if(ps.length>=3){const gx=70+slot*2;for(const [d,c] of [[-14,'#1f6b40'],[0,'#e23b3b'],[14,'#1f6b40']])taps+=`<rect x="${gx+d-4}" y="${TOP-30}" width="8" height="28" rx="3" fill="#c9a227"/><rect x="${gx+d-6}" y="${TOP-50}" width="12" height="22" rx="4" fill="${c}"/>`}
+  el.innerHTML=BACK+g+taps+FRONT;
+  el.setAttribute('aria-label',ps.length?'Banden bag baren: '+ps.map(p=>p.name).join(', '):'En tom bar, der venter på banden');
 }
 const pav=(id,px)=>{const p=S.players.find(x=>x.id===id);return avatar(p?.av,id,px)};
 
@@ -353,7 +375,7 @@ function renderAdmin(){
   $('cedit').innerHTML=[...S.chals].sort((a,b)=>(a.title||'').localeCompare(b.title||'','da')).map(c=>`<li><span>${esc(c.title)}</span>${w?`<span style="display:flex;gap:6px;align-items:center;flex:none"><input type="number" inputmode="numeric" class="cp" data-cp="${esc(c.id)}" value="${+c.pts||0}" aria-label="Point for ${esc(c.title)}" style="width:72px;min-height:40px;padding:4px 8px;background:#000;border:1px solid var(--line);border-radius:6px;text-align:right"> p<button class="x" type="button" data-dc="${esc(c.id)}">Fjern</button></span>`:`<b>${esc(c.pts)} p</b>`}</li>`).join('')||'<li><span class="hint">Ingen endnu.</span></li>';
   const m=(S.canWrite||S.isAdmin)&&S.db;$('padd').hidden=!w;$('cadd').hidden=!m;$('bulk').hidden=!m;$('bulkgo').hidden=!m;$('bulkhint').hidden=!m;
 }
-const all=()=>{renderBoard();renderChips();renderChals();renderFeed();renderAdmin()};
+const all=()=>{renderBar();renderBoard();renderChips();renderChals();renderFeed();renderAdmin()};
 all();
 
 function showCard(t,p,pid){$('cardav').innerHTML=pid?pav(pid,140):'';$('cardt').textContent=t;$('cardp').textContent=p;const c=$('card');c.classList.add('on');clearTimeout(showCard.h);showCard.h=setTimeout(()=>c.classList.remove('on'),2600)}
